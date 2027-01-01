@@ -250,11 +250,7 @@ ulimit -n 51200
 دستور زیر را اجرا کنید:
 
 ```bash
-echo tcp_hybla > /etc/modules-load.d/hybla.conf
-```
-
-```bash
-nano /etc/sysctl.d/99-zz-vpn-tuning.conf
+nano /etc/sysctl.d/98-vpn-network.conf
 ```
 
 خطوط زیر را در فایل باز شده قرار دهید و ذخیره کنید:
@@ -271,25 +267,36 @@ net.ipv4.tcp_fin_timeout = 30
 net.ipv4.tcp_keepalive_time = 1200
 net.ipv4.ip_local_port_range = 10000 65000
 net.ipv4.tcp_max_syn_backlog = 8192
-net.ipv4.tcp_max_tw_buckets = 1000000
 net.ipv4.tcp_fastopen = 3
 net.ipv4.tcp_rmem = 4096 87380 67108864
 net.ipv4.tcp_wmem = 4096 65536 67108864
 net.ipv4.tcp_mtu_probing = 1
-net.ipv4.tcp_congestion_control = hybla
 ```
 
-با دستورات زیر تنظیمات را اعمال و بررسی کنید. خروجی دستور آخر باید `hybla` باشد.
+با دستور زیر این تنظیمات را اعمال کنید:
 
 ```bash
-modprobe tcp_hybla; sysctl --system > /dev/null
+sysctl -p /etc/sysctl.d/98-vpn-network.conf
 ```
+
+### فعال کردن دائمی Hybla با اسکریپت
+
+اسکریپت [fix-server.sh](../server-setup/fix-server.sh) این کارها را خودکار انجام میدهد:
+
+* Hybla را روشن میکند و بعد از ریبوت هم روشن نگه میدارد. هر 5 دقیقه هم بررسی میکند که خاموش نشده باشد.
+* حافظه شبکه (`tcp_mem`) را متناسب با رم همان سرور تنظیم میکند.
+* سقف اتصال های در حال بسته شدن و فایل های باز را بالا میبرد.
+* تنظیمات قدیمی و متضاد در `/etc/ufw/sysctl.conf` را با گرفتن نسخه پشتیبان غیرفعال میکند.
+
+با دستور زیر آن را دریافت و اجرا کنید:
 
 ```bash
-sysctl -n net.ipv4.tcp_congestion_control
+curl -fsSL https://raw.githubusercontent.com/gozargahping/freedom/main/server-setup/fix-server.sh -o /root/fix-server.sh && bash /root/fix-server.sh
 ```
 
-* نسبت به نسخه اصلی آموزش، گزینه `tcp_tw_recycle` حذف شده چون در کرنل های جدید وجود ندارد. `fs.file-max` و `tcp_mem` هم حذف شده اند، چون مقدار ثابت قبلی از پیشفرض کرنل های جدید کمتر بود و سرور پرکاربر را محدود میکرد.
+در آخر خروجی باید `CC: hybla` و `hybla: loaded` را ببینید. اجرای دوباره اسکریپت مشکلی ایجاد نمیکند.
+
+* اگر سرور به گیتهاب دسترسی ندارد، فایل را با مرورگر دانلود کرده و با SFTP در مسیر `/root/fix-server.sh` بگذارید، سپس `bash /root/fix-server.sh` را بزنید.
 
 ---
 
