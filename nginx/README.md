@@ -200,7 +200,4 @@ docker run --rm --network host -v /opt/freedom/nginx/nginx.conf:/etc/nginx/nginx
 docker restart proxy
 ```
 
-![visitors](https://visitor-badge.glitch.me/badge?page_id=d07nh2d5aksz2ley&left_color=black&right_color=blue)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)
-
 </div>

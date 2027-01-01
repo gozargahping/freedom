@@ -289,6 +289,3 @@ sysctl -n net.ipv4.tcp_congestion_control
 ```bash
 shutdown -r now
 ```
-
-![visitors](https://visitor-badge.glitch.me/badge?page_id=6zuo3ypx94s2kmrv&left_color=black&right_color=blue)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)
