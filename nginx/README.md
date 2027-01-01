@@ -146,8 +146,10 @@ acme.sh --issue --keylength ec-256 -d sub.test.com -w /opt/freedom/nginx/webroot
 * اگر از دو دامنه استفاده میکنید توجه داشته باشید باید اولین دامنه از سمت چپ در دستور قبلی را جایگزین کنید که در اینجا `sub.test.com` هست.
 
 ```bash
-acme.sh --installcert --ecc -d sub.test.com --key-file /opt/cert/private.key --cert-file /opt/cert/cert.crt --fullchain-file /opt/cert/fullchain.crt --ca-file /opt/cert/ca.crt
+acme.sh --installcert --ecc -d sub.test.com --key-file /opt/cert/private.key --cert-file /opt/cert/cert.crt --fullchain-file /opt/cert/fullchain.crt --ca-file /opt/cert/ca.crt --reloadcmd "docker exec proxy nginx -s reload || true"
 ```
+
+* قسمت `--reloadcmd` باعث میشود nginx بعد از هر تمدید خودکار، گواهی جدید را بخواند.
 
 حال با دستور زیر به طور موقت سرور را غیرفعال میکنیم
 
@@ -165,6 +167,21 @@ sed -i -r -z 's/#?; ?#//g;' /opt/freedom/nginx/nginx.conf
 
 ```bash
 docker-compose up -d
+```
+
+### بررسی نهایی (این مرحله را رد نکنید)
+
+در دستور زیر `sub.test.com` را با دامنه خود جایگزین کنید:
+
+```bash
+curl -sS -o /dev/null -w "%{http_code}\n" https://sub.test.com/
+```
+
+* اگر `503` دیدید، پورت 443 و گواهی سالم هستند.
+* اگر خطای SSL مثل `wrong version number` دیدید، SSL هنوز غیرفعال است. پورت باز و تانل وصل دیده میشود ولی هیچ کانفیگی کار نمیکند. دستور زیر را بزنید و دوباره بررسی کنید:
+
+```bash
+sed -i -r -z 's/#?; ?#//g;' /opt/freedom/nginx/nginx.conf && docker restart proxy
 ```
 
 سرور nginx ما با موفقیت راه اندازی شده و آماده استفاده هست.
