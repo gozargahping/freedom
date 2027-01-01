@@ -25,10 +25,27 @@
 cd /opt/freedom/nginx
 ```
 
-ابتدا با دستور زیر فایل `nginx.conf` را از روی فایل نمونه ایجاد میکنیم.
+دو فایل نمونه آماده داریم که فقط در اندازه بافر فرق دارند:
+
+| فایل | بافر هر اتصال | مناسب برای |
+|---|---|---|
+| `nginx-sample-128k.conf` | 128 کیلوبایت | پیشنهاد ما، به خصوص سرور کم رم یا پرکاربر |
+| `nginx-sample-512k.conf` | 512 کیلوبایت (مقدار آموزش اصلی) | سرور با رم زیاد و کاربر کم |
+
+* بافر بزرگ روی سرور پرکاربر رم را پر میکند و باعث کندی میشود.
+
+فقط **یکی** از دو دستور زیر را اجرا کنید تا فایل `nginx.conf` ساخته شود.
+
+بافر 128:
 
 ```bash
-cp nginx-sample.conf nginx.conf
+cp nginx-sample-128k.conf nginx.conf
+```
+
+بافر 512:
+
+```bash
+cp nginx-sample-512k.conf nginx.conf
 ```
 
 قبل از راه اندازی لازم است تغییراتی را در فایل `nginx.conf` انجام دهیم بنابراین با دستور زیر فایل مورد نظر را باز میکنیم.
@@ -57,7 +74,7 @@ listen [::]:2083 ssl ipv6only=on;
 
 به نکات زیر توجه کنید:
 
-* پورت 443 را تغییر ندهید
+* پورت 443 را تغییر ندهید. این پورت در بخش `stream` آخر فایل تعریف شده و ترافیک را به پورت داخلی `4443` میدهد.
 * اگر قصد دارید که از CDN استفاده کنید، باید پورتی که جایگزین پورت 2083 میکنید، یکی از پورت های موجود در لیست https آموزش [کلاودفلر](../cloudflare/README.md) باشد.
 
 به ترتیب با زدن دکمه‌های `ctrl + x` و `y` و `enter` تغییرات را ذخیره کرده و فایل را ببندید.
@@ -151,6 +168,37 @@ docker-compose up -d
 ```
 
 سرور nginx ما با موفقیت راه اندازی شده و آماده استفاده هست.
+
+---
+
+## استفاده از REALITY روی پورت 443
+
+این بخش اختیاری است. اگر REALITY ندارید، چیزی را تغییر ندهید؛ بقیه کانفیگ ها عادی کار میکنند.
+
+در آخر فایل `nginx.conf` این خط مشخص میکند کدام SNI به REALITY برود. آن را دقیقا با SNI اینباند خود یکی کنید:
+
+```nginx
+play.google.com   reality;
+```
+
+* اینباند REALITY باید روی `127.0.0.1` و پورت `8443` باشد.
+* گزینه `Proxy Protocol` در همان اینباند باید روشن باشد. در این حالت هیچ چیز دیگری، مثلا تانل، نباید بدون Proxy Protocol به پورت 8443 وصل شود.
+
+---
+
+## اعمال تغییرات بعدی
+
+بعد از هر تغییر در `nginx.conf`، اول فایل را بررسی کنید:
+
+```bash
+docker run --rm --network host -v /opt/freedom/nginx/nginx.conf:/etc/nginx/nginx.conf:ro -v /opt/cert:/opt/cert:ro nginx:latest nginx -t
+```
+
+فقط اگر `test is successful` دیدید، اعمال کنید. با این دستور اتصال کاربران چند ثانیه قطع میشود:
+
+```bash
+docker restart proxy
+```
 
 ![visitors](https://visitor-badge.glitch.me/badge?page_id=d07nh2d5aksz2ley&left_color=black&right_color=blue)
 ![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)

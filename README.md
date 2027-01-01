@@ -63,6 +63,7 @@ git clone --depth 1 https://github.com/gozargahping/freedom.git /opt/freedom
 - [نصب پنل x-ui](x-ui/README.md)
 - [نصب shadowsoks](Shadowsocks/README.md)
 - [نصب shadowsocksr](Shadowsocksr/README.md)
+- [نصب SNI-Spoofing روی سرور ایران](sni-spoof/README.md) (فقط وقتی دامنه روی سرور ایران فیلتر شد)
 
 ## ارتباط با ما
 

@@ -1,0 +1,111 @@
+diff --git a/injection/injector_linux.go b/injection/injector_linux.go
+index 2edc5f1..c0acbd6 100644
+--- a/injection/injector_linux.go
++++ b/injection/injector_linux.go
+@@ -72,7 +72,7 @@ func NewFakeTcpInjector(interfaceIP, connectIP string, connectPort uint16) (*Fak
+ 	cfg := nfqueue.Config{
+ 		NfQueue:      nfqueueNum,
+ 		MaxPacketLen: 0xFFFF,
+-		MaxQueueLen:  0xFF,
++		MaxQueueLen:  8192,
+ 		Copymode:     nfqueue.NfQnlCopyPacket,
+ 	}
+ 	nf, err := nfqueue.Open(&cfg)
+@@ -82,56 +82,61 @@ func NewFakeTcpInjector(interfaceIP, connectIP string, connectPort uint16) (*Fak
+ 		cancel()
+ 		return nil, fmt.Errorf("failed to open nfqueue: %w", err)
+ 	}
++	// The default socket buffer overflows under bursts of new connections.
++	if err := nf.Con.SetReadBuffer(8 << 20); err != nil {
++		log.Printf("nfqueue read buffer: %v", err)
++	}
+ 	f.nf = nf
+ 
+ 	return f, nil
+ }
+ 
+-// setupIptables adds iptables rules to redirect relevant TCP packets to nfqueue.
+-func (f *FakeTcpInjector) setupIptables() error {
++// connLimit restricts queueing to the first packets of each connection (the
++// handshake); bulk traffic then stays in the kernel.
++var connLimit = []string{"-m", "connbytes", "--connbytes", "0:12",
++	"--connbytes-dir", "both", "--connbytes-mode", "packets"}
++
++// ruleSpecs returns the OUTPUT and INPUT rules (chain first). --queue-bypass
++// lets packets through if this program is not running.
++func (f *FakeTcpInjector) ruleSpecs() [][]string {
+ 	port := fmt.Sprintf("%d", f.connectPort)
+ 	mark := fmt.Sprintf("0x%x", fwMark)
+-	queueNum := fmt.Sprintf("%d", nfqueueNum)
+-
+-	// OUTPUT: outbound packets to target (skip packets with our fwmark)
+-	if err := runCmd("iptables", "-I", "OUTPUT", "-p", "tcp",
+-		"-d", f.connectIP, "--dport", port,
+-		"-m", "mark", "!", "--mark", mark,
+-		"-j", "NFQUEUE", "--queue-num", queueNum); err != nil {
+-		return fmt.Errorf("iptables OUTPUT rule: %w", err)
+-	}
++	queue := []string{"-j", "NFQUEUE", "--queue-num", fmt.Sprintf("%d", nfqueueNum), "--queue-bypass"}
++
++	out := []string{"OUTPUT", "-p", "tcp", "-d", f.connectIP, "--dport", port,
++		"-m", "mark", "!", "--mark", mark}
++	in := []string{"INPUT", "-p", "tcp", "-s", f.connectIP, "--sport", port}
++	out = append(append(out, connLimit...), queue...)
++	in = append(append(in, connLimit...), queue...)
++	return [][]string{out, in}
++}
+ 
+-	// INPUT: inbound packets from target
+-	if err := runCmd("iptables", "-I", "INPUT", "-p", "tcp",
+-		"-s", f.connectIP, "--sport", port,
+-		"-j", "NFQUEUE", "--queue-num", queueNum); err != nil {
+-		// Cleanup the OUTPUT rule we just added
+-		runCmd("iptables", "-D", "OUTPUT", "-p", "tcp",
+-			"-d", f.connectIP, "--dport", port,
+-			"-m", "mark", "!", "--mark", mark,
+-			"-j", "NFQUEUE", "--queue-num", queueNum)
+-		return fmt.Errorf("iptables INPUT rule: %w", err)
++// setupIptables adds the rules, first removing leftovers of a killed run.
++func (f *FakeTcpInjector) setupIptables() error {
++	f.removeRules()
++	for _, r := range f.ruleSpecs() {
++		if err := runCmd("iptables", append([]string{"-w", "5", "-I"}, r...)...); err != nil {
++			f.removeRules()
++			return fmt.Errorf("iptables rule: %w", err)
++		}
+ 	}
+-
+-	log.Printf("iptables rules set up (queue %s, mark %s)", queueNum, mark)
++	log.Printf("iptables rules set up (queue %d, mark 0x%x, first 12 packets only)", nfqueueNum, fwMark)
+ 	return nil
+ }
+ 
++func (f *FakeTcpInjector) removeRules() {
++	for _, r := range f.ruleSpecs() {
++		for i := 0; i < 10; i++ {
++			if runCmd("iptables", append([]string{"-w", "5", "-D"}, r...)...) != nil {
++				break
++			}
++		}
++	}
++}
++
+ // cleanupIptables removes the iptables rules.
+ func (f *FakeTcpInjector) cleanupIptables() {
+-	port := fmt.Sprintf("%d", f.connectPort)
+-	mark := fmt.Sprintf("0x%x", fwMark)
+-	queueNum := fmt.Sprintf("%d", nfqueueNum)
+-
+-	runCmd("iptables", "-D", "OUTPUT", "-p", "tcp",
+-		"-d", f.connectIP, "--dport", port,
+-		"-m", "mark", "!", "--mark", mark,
+-		"-j", "NFQUEUE", "--queue-num", queueNum)
+-
+-	runCmd("iptables", "-D", "INPUT", "-p", "tcp",
+-		"-s", f.connectIP, "--sport", port,
+-		"-j", "NFQUEUE", "--queue-num", queueNum)
+-
++	f.removeRules()
+ 	log.Println("iptables rules cleaned up")
+ }
+ 
