@@ -2,6 +2,8 @@
 
 # آزادی
 
+> این مخزن کپی [rahgozar94725/freedom](https://github.com/rahgozar94725/freedom) است که دستورات آن برای `ubuntu 24.04` هم سازگار شده است. آموزش اصلی و ایمیج های داکر کار سازنده اصلی است.
+
 <p align="center">
     <a href="https://youtu.be/cczU4R19Jxc">
         <img
@@ -41,7 +43,7 @@
 
 ## خرید سرور و دامنه
 
-- خرید سرور با سیستم عامل `ubuntu` و ورژن `20.04` و یا `22.04` . توصیه میکنیم حدالمقدور از سایت های ایرانی خرید نکنید.
+- خرید سرور با سیستم عامل `ubuntu` و ورژن `20.04` و یا `22.04` و یا `24.04` . توصیه میکنیم حدالمقدور از سایت های ایرانی خرید نکنید.
 - خرید دامنه. میتوانید از سایت هایی مانند [namecheap](https://namecheap.com)  با پرداخت رمز ارز دامنه مورد نیاز خود را تهیه کنید.
 
 ## آماده سازی سرور و دامنه
@@ -54,13 +56,13 @@
 ابتدا با دستور زیر فایل های مورد نیاز را دریافت کنید.
 
 ```bash
-wget https://github.com/rahgozar94725/freedom/releases/download/14030516/freedom.tar.gz && tar -xzvf freedom.tar.gz -C /opt/
+git clone --depth 1 https://github.com/gozargahping/freedom.git /opt/freedom
 ```
 
 - [نصب nginx](nginx/README.md)
 - [نصب پنل x-ui](x-ui/README.md)
 - [نصب shadowsoks](Shadowsocks/README.md)
-- [نصب shadowsocksr](Shadowsocksr/README.rtl.md)
+- [نصب shadowsocksr](Shadowsocksr/README.md)
 
 ## ارتباط با ما
 

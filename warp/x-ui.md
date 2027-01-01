@@ -11,6 +11,7 @@
 ورژن های پشتیبانی شده:
 
 ```text
+ - Noble (24.04)
  - Jammy (22.04)
  - Focal (20.04)
  - Bionic (18.04)
@@ -83,9 +84,9 @@ sudo yum install cloudflare-warp
 لطفا دستورات را به ترتیب زیر انجام دهید، در غیر این صورت امکان از دست رفتن دسترسی به سرور شما وجود دارد
 
 ```bash
-warp-cli register # press y to agree
-warp-cli set-mode proxy
-warp-cli set-proxy-port 10864
+warp-cli registration new # press y to agree
+warp-cli mode proxy
+warp-cli proxy port 10864
 warp-cli connect
 ```
 

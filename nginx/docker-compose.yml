@@ -4,6 +4,10 @@ services:
     container_name: proxy
     network_mode: host
     restart: always
+    ulimits:
+      nofile:
+        soft: 524288
+        hard: 524288
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf
       - "/opt/cert/:/opt/cert/"

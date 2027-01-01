@@ -1,2 +1,9 @@
 .frontmatter/
 .idea/
+
+# تنظیمات و داده های هر سرور؛ نباید وارد گیت شوند
+nginx/nginx.conf
+nginx/webroot/
+x-ui/db/
+Shadowsocks/config.json
+Shadowsocksr/config.json

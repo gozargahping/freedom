@@ -12,3 +12,7 @@ services:
       - 8.8.8.8
       - 8.8.4.4
     restart: always
+    ulimits:
+      nofile:
+        soft: 524288
+        hard: 524288

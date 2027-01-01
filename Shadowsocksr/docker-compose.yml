@@ -4,6 +4,10 @@ services:
         container_name: ssr
         network_mode: host
         restart: always
+        ulimits:
+          nofile:
+            soft: 524288
+            hard: 524288
         dns:
             - 8.8.8.8
             - 8.8.4.4

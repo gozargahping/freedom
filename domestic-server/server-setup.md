@@ -2,7 +2,7 @@
 
 # تنظیمات اولیه سرور
 
-در ابتدا بعد از خریداری سرور باید یک سری کارهای اولیه انجام بگیرد. تمامی آموزش‌ها بر اساس `ubuntu 20.04` و `ubuntu 22.04` است. همچنین در تمام آموزش از یوزر `root` استفاده میکنیم. اگر یوزر شما غیر از این بود به ابتدای تمامی دستورات عبارت `sudo` را اضافه کنید!
+در ابتدا بعد از خریداری سرور باید یک سری کارهای اولیه انجام بگیرد. تمامی آموزش‌ها بر اساس `ubuntu 20.04` و `ubuntu 22.04` و `ubuntu 24.04` است. همچنین در تمام آموزش از یوزر `root` استفاده میکنیم. اگر یوزر شما غیر از این بود به ابتدای تمامی دستورات عبارت `sudo` را اضافه کنید!
 
 ---
 
@@ -29,7 +29,16 @@ Port 4256
 بعد از انجام تغییرات دکمه‌های `ctrl + x` و `y` و `enter` را بزنید تا تغییرات ذخیره شده و فایل بسته شود. سپس دستور زیر را در ترمینال وارد کنید:
 
 ```bash
-systemctl reload sshd
+systemctl daemon-reload
+if systemctl is-active --quiet ssh.socket; then systemctl restart ssh.socket; else systemctl restart ssh; fi
+```
+
+* در `ubuntu 24.04` پورت SSH را `ssh.socket` باز میکند و دستور قدیمی `systemctl reload sshd` پورت را تغییر نمیدهد. دستور بالا روی هر سه نسخه `20.04` و `22.04` و `24.04` کار میکند.
+
+با دستور زیر مطمئن شوید سرور روی پورت جدید گوش میدهد. به جای `4256` پورت خود را بنویسید. اگر خروجی خالی بود، ترمینال فعلی را نبندید.
+
+```bash
+ss -tln | grep 4256
 ```
 
 حالا یک ترمینال با پورت تغییر یافته باز کنید، اگر ترمینال باز شد ترمینال قبلی را ببندید و مرحله بعدی را انجام بدهید اما اگر ترمینال جدید باز نشد در ترمینال قبلی بار دیگر مرال بالا را چک کنید.
@@ -41,7 +50,7 @@ systemctl reload sshd
 با دستور زیر سرور را آپدیت کنید.
 
 ```bash
-sh -c 'apt-get update; apt-get upgrade -y; apt-get dist-upgrade -y; apt-get autoremove -y; apt-get autoclean -y'
+NEEDRESTART_MODE=a sh -c 'apt-get update; apt-get upgrade -y; apt-get dist-upgrade -y; apt-get autoremove -y; apt-get autoclean -y'
 ```
 
 در طول آپدیت هر سوالی شد با زدن دکمه `enter` حالت پیشفرض را انتخاب کنید.
@@ -49,7 +58,7 @@ sh -c 'apt-get update; apt-get upgrade -y; apt-get dist-upgrade -y; apt-get auto
 با زدن دستور زیر در ترمینال برنامه‌های مورد نیاز را نصب کنید:
 
 ```bash
-apt-get install -y software-properties-common wget curl git socat cron busybox bash-completion locales nano apt-utils iptables
+NEEDRESTART_MODE=a apt-get install -y software-properties-common wget curl git socat cron busybox bash-completion locales nano apt-utils iptables
 ```
 
 ---
@@ -232,34 +241,46 @@ ulimit -n 51200
 دستور زیر را اجرا کنید:
 
 ```bash
-nano /etc/sysctl.conf
+echo tcp_hybla > /etc/modules-load.d/hybla.conf
 ```
 
-خطوط زیر را در انتهای فایل اضافه کنید:
+```bash
+nano /etc/sysctl.d/99-zz-vpn-tuning.conf
+```
+
+خطوط زیر را در فایل باز شده قرار دهید و ذخیره کنید:
 
 ```conf
-fs.file-max = 51200
-net.core.netdev_max_backlog = 250000
 net.core.rmem_max = 67108864
-net.core.somaxconn = 4096
 net.core.wmem_max = 67108864
-net.ipv4.ip_forward=1
-net.ipv4.ip_local_port_range = 10000 65000
-net.ipv4.tcp_congestion_control = hybla
-net.ipv4.tcp_fastopen = 3
+net.core.netdev_max_backlog = 250000
+net.core.somaxconn = 4096
+net.ipv4.ip_forward = 1
+net.ipv4.tcp_syncookies = 1
+net.ipv4.tcp_tw_reuse = 1
 net.ipv4.tcp_fin_timeout = 30
 net.ipv4.tcp_keepalive_time = 1200
+net.ipv4.ip_local_port_range = 10000 65000
 net.ipv4.tcp_max_syn_backlog = 8192
-net.ipv4.tcp_max_tw_buckets = 5000
-net.ipv4.tcp_mem = 25600 51200 102400
-net.ipv4.tcp_mtu_probing = 1
+net.ipv4.tcp_max_tw_buckets = 1000000
+net.ipv4.tcp_fastopen = 3
 net.ipv4.tcp_rmem = 4096 87380 67108864
-net.ipv4.tcp_syncookies = 1
-net.ipv4.tcp_tw_recycle = 0
-net.ipv4.tcp_tw_reuse = 1
 net.ipv4.tcp_wmem = 4096 65536 67108864
-
+net.ipv4.tcp_mtu_probing = 1
+net.ipv4.tcp_congestion_control = hybla
 ```
+
+با دستورات زیر تنظیمات را اعمال و بررسی کنید. خروجی دستور آخر باید `hybla` باشد.
+
+```bash
+modprobe tcp_hybla; sysctl --system > /dev/null
+```
+
+```bash
+sysctl -n net.ipv4.tcp_congestion_control
+```
+
+* نسبت به نسخه اصلی آموزش، گزینه `tcp_tw_recycle` حذف شده چون در کرنل های جدید وجود ندارد. `fs.file-max` و `tcp_mem` هم حذف شده اند، چون مقدار ثابت قبلی از پیشفرض کرنل های جدید کمتر بود و سرور پرکاربر را محدود میکرد.
 
 ---
 

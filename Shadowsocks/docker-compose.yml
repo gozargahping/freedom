@@ -6,6 +6,10 @@ services:
     environment:
       - TZ=Asia/Tehran
     restart: always
+    ulimits:
+      nofile:
+        soft: 524288
+        hard: 524288
     volumes:
       - ./config.json:/etc/shadowsocks-rust/config.json:ro
     dns:

@@ -67,7 +67,7 @@ listen [::]:2083 ssl ipv6only=on;
 برای دریافت گواهی SSL پیشفرض به ترتیب دستورات زیر را اجرا کنید
 
 ```bash
-mkdir /opt/cert
+mkdir -p /opt/cert
 ```
 
 ```bash
@@ -75,7 +75,7 @@ openssl dhparam -out /opt/cert/dhparam.pem 2048
 ```
 
 ```bash
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /opt/cert/default.key -out /opt/cert/default.crt
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 -subj "/CN=localhost" -keyout /opt/cert/default.key -out /opt/cert/default.crt
 ```
 
 از آنجایی که در این آموزش ما از دو دامنه استفاده میکنیم، میخواهیم به جای دریافت دو گواهی SSL برای هر دامنه، فقط یک گواهی از نوع `SAN (Subject Alternative Name) certificate` دریافت کنیم. در این صورت برای هر یوزر کافی است در لینک یوزر، با تغییر آدرس لینک، CDN مورد استفاده را تغییر دهیم.
