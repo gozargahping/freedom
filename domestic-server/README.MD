@@ -9,7 +9,4 @@
 - [راه اندازی اولیه سرور](./server-setup.md)
 - [استفاده از روش iptables](./iptables.md)
 
-![visitors](https://visitor-badge.glitch.me/badge?page_id=5bije2yqua76sx9p&left_color=black&right_color=blue)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)
-
 </div>

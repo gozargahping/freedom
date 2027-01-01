@@ -56,7 +56,4 @@ iptables -t nat -A POSTROUTING -p tcp -d 2.2.2.2 --dport 2222 -j SNAT --to-sourc
 
 اکنون در لینک فیلترشکن خود باید آیپی و پورت سرور ایران را وارد کنید.
 
-![visitors](https://visitor-badge.glitch.me/badge?page_id=jsce25dxf47gtyin&left_color=black&right_color=blue)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)
-
 </div>

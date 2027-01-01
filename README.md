@@ -2,20 +2,6 @@
 
 # آزادی
 
-<p align="center">
-    <a href="https://youtu.be/cczU4R19Jxc">
-        <img
-            style=
-                "display: block;
-                margin-left: auto;
-                margin-right: auto;
-                width: 70%;"
-            src="./src/youtube001.png"
-            alt="BBR vs Cubic vs Hybla vs PCC">
-        </img>
-    </a>
-</p>
-
 با توجه به شرایط فیلترینگ موجود در کشور، همچنین نیاز افراد و کسب و کارها به اینترنت آزاد، این آموزش ساخته شده است تا کمکی باشد به رفع مشکلات دسترسی به اینترنت آزاد.
 
 هدف ما بیان آموزش به ساده ترین شکل ممکن هست همراه با بهینه سازی ها و نکات فنی به گونه ای که هر شخصی با حداقل دانش لینوکسی بتواند برای خود فیلترشکن شخصی راه اندازی کند.
@@ -58,11 +44,3 @@ wget https://github.com/rahgozar94725/freedom/releases/download/14011122/freedom
 - [نصب پنل x-ui](x-ui/README.md)
 - [نصب shadowsoks](Shadowsocks/README.md)
 - [نصب shadowsocksr](Shadowsocksr/README.md)
-
-## ارتباط با ما
-
-- [کانال تلگرام](https://t.me/rahgozar94725_channel)
-- [گروه تلگرام](https://t.me/rahgozar94725_group)
-
-![visitors](https://visitor-badge.glitch.me/badge?page_id=w5p2vusai84cv3zp&left_color=black&right_color=blue)
-![visitors](https://visitor-badge.glitch.me/badge?page_id=p349hm7zbpijpqan&left_color=black&right_color=blue)
