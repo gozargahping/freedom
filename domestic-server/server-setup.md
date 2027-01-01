@@ -300,6 +300,12 @@ curl -fsSL https://raw.githubusercontent.com/gozargahping/freedom/main/server-se
 
 ---
 
+## نصب داکر روی سرور ایران
+
+اگر روی این سرور پنل یا nginx میخواهید، داکر را از [روش دوم این راهنما](../server-setup/README.md#روش-دوم-سرور-ایران) نصب کنید.
+
+---
+
 در نهایت با دستور زیر سرور را ریبوت میکنیم:
 
 ```bash

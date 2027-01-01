@@ -200,13 +200,56 @@ curl -fsSL https://raw.githubusercontent.com/gozargahping/freedom/main/server-se
 
 ## نصب docker و docker-compose
 
-برای نصب آسان و سریع سرویس‌های مورد نیاز و همچنین نصب چندین سرویس بدون اینکه تداخلی با هم داشته باشند ما در این آموزش از داکر استفاده میکنیم. با دستور زیر داکر را نصب کنید:
+برای نصب آسان و سریع سرویس‌های مورد نیاز و همچنین نصب چندین سرویس بدون اینکه تداخلی با هم داشته باشند ما در این آموزش از داکر استفاده میکنیم. فقط **یکی** از دو روش زیر را انجام دهید.
+
+### روش اول: سرور خارج
 
 ```bash
 wget --quiet get.docker.com -O docker-setup.sh && sh docker-setup.sh
 ```
 
-دستور بالا افزونه `docker compose` را هم نصب میکند. برای اینکه دستور `docker-compose` که در تمام این آموزش استفاده شده کار کند، دستور زیر را اجرا کنید:
+### روش دوم: سرور ایران
+
+سایت داکر و مخزن ایمیج های آن (Docker Hub) معمولا روی آیپی ایران بسته است. در این روش داکر از مخزن خود اوبونتو نصب میشود و ایمیج ها از آینه ها دانلود میشوند. کل متن زیر را یک جا کپی و اجرا کنید:
+
+```bash
+if command -v docker >/dev/null; then echo "Docker is already installed"; docker --version; else
+rm -f /etc/apt/sources.list.d/docker.list /etc/apt/sources.list.d/docker.sources
+apt-get update && apt-get install -y docker.io docker-compose-v2
+mkdir -p /etc/docker
+cat > /etc/docker/daemon.json <<'EOF'
+{
+  "registry-mirrors": [
+    "https://docker.arvancloud.ir",
+    "https://docker.iranserver.com",
+    "https://mirror.gcr.io"
+  ],
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "50m", "max-file": "3" }
+}
+EOF
+systemctl enable docker && systemctl restart docker
+fi
+```
+
+دانلود ایمیج را امتحان کنید:
+
+```bash
+docker pull nginx:latest
+```
+
+* اگر `403 Forbidden` یا خطای اتصال دیدید، آینه ها را تک تک امتحان کنید:
+
+```bash
+for m in docker.arvancloud.ir docker.iranserver.com mirror.gcr.io docker.kernel.ir focker.ir; do echo -n "$m -> "; curl -s -o /dev/null -w "%{http_code}\n" -m 10 https://$m/v2/; done
+```
+
+* آینه ای که عدد `200` یا `401` میدهد در دسترس است. آدرس آن را در `/etc/docker/daemon.json` اول لیست بگذارید و `systemctl restart docker` را بزنید.
+* روی سروری که مشتری دارد، `systemctl restart docker` اتصال ها را چند ثانیه قطع میکند.
+
+### بعد از هر دو روش
+
+افزونه `docker compose` هم همراه داکر نصب شده است. برای اینکه دستور `docker-compose` که در تمام این آموزش استفاده شده کار کند، دستور زیر را اجرا کنید:
 
 ```bash
 printf '#!/bin/sh\nexec docker compose "$@"\n' > /usr/local/bin/docker-compose && chmod +x /usr/local/bin/docker-compose
